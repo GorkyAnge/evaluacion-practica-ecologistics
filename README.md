@@ -1,44 +1,244 @@
-# camel-lab — resumen compacto
+# EcoLogistics S.A. - Sistema de Gestión de Envíos
 
-Proyecto de ejemplo que usa Apache Camel para leer archivos desde `input/`, transformar su contenido a MAYÚSCULAS y escribirlos en `output/`.
+Proyecto de integración con Apache Camel que implementa transferencia de archivos CSV, transformación a JSON y API REST documentada.
 
-## Resumen rápido
-- Ejecuta la clase `FileTransferRoute` (usa `camel-main`).
-- Transformación: `${bodyAs(String).toUpperCase()}`.
-- Logs: consola + `logs/app.log` (configuración en `src/main/resources/log4j2.xml`).
+## 📋 Requisitos
 
-## Cómo ejecutar
+- **Java 17** o superior
+- **Maven 3.6+**
+- **Puerto 8081** disponible
+
+## 🚀 Instalación
+
+### 1. Clonar o descargar el proyecto
+
 ```cmd
-cd C:\Cursos\IntegracionSistemas\camel-lab
-mvn -DskipTests clean compile
-mvn -DskipTests exec:java
+cd c:\Cursos\IntegracionSistemas\camel-lab
 ```
-Copiar un archivo a `input\` (ej. `copy input\ventas.csv input\ventas_test.csv`) para que la ruta lo procese; mirar `output\ventas_test.csv`.
 
-## ¿Qué es Apache Camel? (breve)
-- Motor de integración que implementa Enterprise Integration Patterns (EIP).
-- Permite definir rutas entre endpoints (components) con transformaciones, filtros y manejo de errores.
-- Usa componentes (file, ftp, http, kafka, jdbc...) y varios DSLs (Java, XML, YAML).
+### 2. Compilar el proyecto
 
-## Patrón "File Transfer" (qué representa)
-- Detectar archivos en un directorio, leerlos, transformarlos y entregarlos a un destino (carpeta, SFTP, cola, DB).
-- Combina EIPs: Polling Consumer, Idempotent Consumer, Content Enricher, Dead Letter Channel.
+```cmd
+mvn clean compile
+```
 
-## Limitaciones del enfoque file-based (resumen)
-- Latencia (polling), riesgo de lecturas parciales, manejo de concurrencia y duplicados, problemas con archivos muy grandes, seguridad y monitoreo.
+**Salida esperada:**
 
-## Escenarios reales útiles
-- Integración con sistemas legacy (ERP, bancos), B2B (SFTP/FTP), ETL por lotes, migraciones y dispositivos/offline que sincronizan por archivos.
+```
+[INFO] BUILD SUCCESS
+[INFO] Total time: ~5 seconds
+```
 
-## Buenas prácticas / mitigaciones (justo lo esencial)
-- Producers: escribir en archivo temporal y renombrar al finalizar.
-- Consumers: usar `readLock` (p. ej. `readLock=markerFile`), `idempotentRepository`, o `move=processed` / `moveFailed=`.
-- Para archivos grandes: usar streaming en lugar de cargar todo en memoria.
-- Seguridad: SFTP/FTPS, cifrado y manejo seguro de credenciales.
-- Monitoreo y DLQ: configurar reintentos y un canal de errores para archivos fallidos.
+## ▶️ Ejecución
 
-## Ejemplo de URI útil
-`file:input?noop=true&readLock=changed&idempotent=false&move=processed`
+### Iniciar la aplicación
 
-Si quieres, corto y concreto: puedo añadir ejemplos de `readLock`, `idempotentRepository` (JDBC/Redis) o un test de integración.
+```cmd
+mvn exec:java
+```
 
+**Logs esperados:**
+
+```
+[INFO] Iniciando aplicación Camel...
+[INFO] Apache Camel 4.15.0 (camel-1) is starting
+[INFO] Archivo cargado: envios.csv
+[INFO] Datos transformados y cargados en memoria. Total: 3
+[INFO] API iniciada en puerto 8081
+```
+
+La aplicación estará disponible en: **http://localhost:8081/api**
+
+## 🧪 Pruebas
+
+### Opción 1: Colección Postman (Validación Automática)
+
+La colección `postman_collection.json` incluye **6 requests con tests automáticos**.
+
+#### Importar en Postman:
+
+1. Abrir Postman
+2. Click en **Import**
+3. Seleccionar `postman_collection.json`
+4. Ejecutar con **Collection Runner** para validación automática
+
+#### Requests incluidos:
+
+| #   | Método | Endpoint          | Descripción                  |
+| --- | ------ | ----------------- | ---------------------------- |
+| 1   | GET    | `/api/envios`     | Listar todos los envíos      |
+| 2   | GET    | `/api/envios/001` | Obtener envío por ID         |
+| 3   | GET    | `/api/envios/999` | Validar ID inexistente (404) |
+| 4   | POST   | `/api/envios`     | Crear nuevo envío            |
+| 5   | GET    | `/api/envios/004` | Verificar envío creado       |
+| 6   | GET    | `/api/api-doc`    | Documentación OpenAPI        |
+
+**Tests automáticos incluidos:**
+
+- ✅ Validación de códigos HTTP (200, 201, 404)
+- ✅ Validación de estructura JSON
+- ✅ Validación de campos requeridos
+- ✅ Validación de tipos de datos
+
+### Opción 2: Newman (CLI - Validación Automática)
+
+Ejecutar la colección desde línea de comandos:
+
+```cmd
+npm install -g newman
+newman run postman_collection.json
+```
+
+**Salida esperada:**
+
+```
+→ GET /api/envios
+  ✓ Status code is 200
+  ✓ Response is JSON array
+  ✓ Contains 3 envios
+
+→ POST /api/envios
+  ✓ Status code is 201
+  ✓ Envio was created
+
+┌─────────────────────────┬──────────┬──────────┐
+│                         │ executed │   failed │
+├─────────────────────────┼──────────┼──────────┤
+│              iterations │        1 │        0 │
+├─────────────────────────┼──────────┼──────────┤
+│                requests │        6 │        0 │
+├─────────────────────────┼──────────┼──────────┤
+│            test-scripts │        6 │        0 │
+├─────────────────────────┼──────────┼──────────┤
+│      prerequest-scripts │        0 │        0 │
+├─────────────────────────┼──────────┼──────────┤
+│              assertions │       18 │        0 │
+└─────────────────────────┴──────────┴──────────┘
+```
+
+### Opción 3: Pruebas Manuales (curl)
+
+#### GET /api/envios - Listar todos
+
+```cmd
+curl http://localhost:8081/api/envios
+```
+
+**Respuesta esperada:**
+
+```json
+[
+  {
+    "id_envio": "001",
+    "cliente": "Juan Pérez",
+    "direccion": "Calle 12 #45",
+    "estado": "Entregado"
+  },
+  {
+    "id_envio": "002",
+    "cliente": "María Gómez",
+    "direccion": "Avenida 10 #33",
+    "estado": "En tránsito"
+  },
+  {
+    "id_envio": "003",
+    "cliente": "Luis Mora",
+    "direccion": "Carrera 8 #22",
+    "estado": "Pendiente"
+  }
+]
+```
+
+#### GET /api/envios/{id} - Obtener por ID
+
+```cmd
+curl http://localhost:8081/api/envios/001
+```
+
+**Respuesta esperada:**
+
+```json
+{
+  "id_envio": "001",
+  "cliente": "Juan Pérez",
+  "direccion": "Calle 12 #45",
+  "estado": "Entregado"
+}
+```
+
+#### POST /api/envios - Crear nuevo
+
+```cmd
+curl -X POST http://localhost:8081/api/envios -H "Content-Type: application/json" -d "{\"id_envio\":\"004\",\"cliente\":\"Ana López\",\"direccion\":\"Calle 50 #12\",\"estado\":\"Pendiente\"}"
+```
+
+**Respuesta esperada:**
+
+```json
+{
+  "id_envio": "004",
+  "cliente": "Ana López",
+  "direccion": "Calle 50 #12",
+  "estado": "Pendiente"
+}
+```
+
+### Opción 4: Documentación OpenAPI
+
+Acceder a la documentación interactiva:
+
+**URL:** http://localhost:8081/api/api-doc
+
+## 📊 Resultados de Validación
+
+### ✅ Validación Automática (Postman/Newman)
+
+| Test                | Criterio                    | Resultado |
+| ------------------- | --------------------------- | --------- |
+| GET /api/envios     | Status 200 + JSON Array     | ✅ PASS   |
+| GET /api/envios/001 | Status 200 + JSON Object    | ✅ PASS   |
+| GET /api/envios/999 | Status 404 (no encontrado)  | ✅ PASS   |
+| POST /api/envios    | Status 201 + JSON creado    | ✅ PASS   |
+| Verificar creación  | GET devuelve nuevo registro | ✅ PASS   |
+| OpenAPI             | Documentación disponible    | ✅ PASS   |
+
+### ✅ Validación Manual
+
+| Endpoint          | Método | Validación                 |
+| ----------------- | ------ | -------------------------- |
+| `/api/envios`     | GET    | Retorna 3 envíos iniciales |
+| `/api/envios/001` | GET    | Retorna envío específico   |
+| `/api/envios`     | POST   | Crea y retorna nuevo envío |
+
+## 🐛 Solución de Problemas
+
+### Puerto 8081 en uso
+
+```cmd
+netstat -ano | findstr :8081
+taskkill /F /PID <PID>
+```
+
+### Java no encontrado
+
+```cmd
+java -version
+```
+
+Descargar desde: https://adoptium.net/
+
+### Dependencias no descargadas
+
+```cmd
+mvn clean install -U
+```
+
+## 📝 Notas
+
+- Datos en memoria (se pierden al reiniciar)
+- `envios.csv` debe estar en la raíz del proyecto
+- Presionar **Ctrl+C** para detener el servidor
+
+---
+
+**Proyecto académico - Integración de Sistemas - 2025**

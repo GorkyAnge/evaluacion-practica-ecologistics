@@ -1,0 +1,407 @@
+{
+  "info": {
+    "_postman_id": "ecologistics-api-collection",
+    "name": "EcoLogistics S.A. - API de Envíos",
+    "description": "Colección de Postman para probar la API REST de gestión de envíos de EcoLogistics S.A.\n\nImplementa los siguientes endpoints:\n- GET /api/envios - Listar todos los envíos\n- GET /api/envios/{id} - Obtener un envío por ID\n- POST /api/envios - Crear un nuevo envío",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. GET - Listar Todos los Envíos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response is an array\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an('array');",
+              "});",
+              "",
+              "pm.test(\"Array contains at least 3 envíos\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.length).to.be.at.least(3);",
+              "});",
+              "",
+              "pm.test(\"First item has required fields\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData[0]).to.have.property('id_envio');",
+              "    pm.expect(jsonData[0]).to.have.property('cliente');",
+              "    pm.expect(jsonData[0]).to.have.property('direccion');",
+              "    pm.expect(jsonData[0]).to.have.property('estado');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/envios",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "envios"]
+        },
+        "description": "Obtiene la lista completa de todos los envíos almacenados en el sistema.\n\n**Respuesta esperada:**\n- Status: 200 OK\n- Body: Array JSON con todos los envíos\n- Cada envío contiene: id_envio, cliente, direccion, estado"
+      },
+      "response": [
+        {
+          "name": "200 OK - Lista de Envíos",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/envios",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "envios"]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "[\n  {\n    \"id_envio\": \"001\",\n    \"cliente\": \"Juan Pérez\",\n    \"direccion\": \"Calle 12 #45\",\n    \"estado\": \"Entregado\"\n  },\n  {\n    \"id_envio\": \"002\",\n    \"cliente\": \"María Gómez\",\n    \"direccion\": \"Avenida 10 #33\",\n    \"estado\": \"En tránsito\"\n  },\n  {\n    \"id_envio\": \"003\",\n    \"cliente\": \"Luis Mora\",\n    \"direccion\": \"Carrera 8 #22\",\n    \"estado\": \"Pendiente\"\n  }\n]"
+        }
+      ]
+    },
+    {
+      "name": "2. GET - Obtener Envío por ID (001)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response is an object\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an('object');",
+              "});",
+              "",
+              "pm.test(\"Object has id_envio field\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('id_envio');",
+              "});",
+              "",
+              "pm.test(\"id_envio matches requested ID\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.id_envio).to.eql('001');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/envios/001",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "envios", "001"]
+        },
+        "description": "Obtiene los detalles de un envío específico mediante su ID.\n\n**Parámetros:**\n- id: Identificador único del envío (ejemplo: 001, 002, 003)\n\n**Respuesta esperada:**\n- Status: 200 OK si el envío existe\n- Status: 404 Not Found si el envío no existe\n- Body: Objeto JSON con los datos del envío"
+      },
+      "response": [
+        {
+          "name": "200 OK - Envío Encontrado",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/envios/001",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "envios", "001"]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id_envio\": \"001\",\n  \"cliente\": \"Juan Pérez\",\n  \"direccion\": \"Calle 12 #45\",\n  \"estado\": \"Entregado\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "3. GET - Obtener Envío por ID (002)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"id_envio is 002\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.id_envio).to.eql('002');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/envios/002",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "envios", "002"]
+        },
+        "description": "Ejemplo adicional para obtener el envío con ID 002."
+      },
+      "response": [
+        {
+          "name": "200 OK - Envío 002",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/envios/002",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "envios", "002"]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id_envio\": \"002\",\n  \"cliente\": \"María Gómez\",\n  \"direccion\": \"Avenida 10 #33\",\n  \"estado\": \"En tránsito\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "4. POST - Crear Nuevo Envío",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200 or 201\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+              "});",
+              "",
+              "pm.test(\"Response contains created envío\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('id_envio');",
+              "    pm.expect(jsonData).to.have.property('cliente');",
+              "    pm.expect(jsonData).to.have.property('direccion');",
+              "    pm.expect(jsonData).to.have.property('estado');",
+              "});",
+              "",
+              "pm.test(\"Created envío has correct data\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.id_envio).to.eql('004');",
+              "    pm.expect(jsonData.cliente).to.eql('Ana López');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id_envio\": \"004\",\n  \"cliente\": \"Ana López\",\n  \"direccion\": \"Calle 50 #12\",\n  \"estado\": \"Pendiente\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/envios",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "envios"]
+        },
+        "description": "Crea un nuevo envío en el sistema.\n\n**Body (JSON):**\n```json\n{\n  \"id_envio\": \"004\",\n  \"cliente\": \"Ana López\",\n  \"direccion\": \"Calle 50 #12\",\n  \"estado\": \"Pendiente\"\n}\n```\n\n**Respuesta esperada:**\n- Status: 200 OK o 201 Created\n- Body: Objeto JSON con el envío creado\n- En la consola del servidor aparecerá: [INFO] Nuevo envío registrado: 004"
+      },
+      "response": [
+        {
+          "name": "201 Created - Envío Creado",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_envio\": \"004\",\n  \"cliente\": \"Ana López\",\n  \"direccion\": \"Calle 50 #12\",\n  \"estado\": \"Pendiente\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/envios",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "envios"]
+            }
+          },
+          "status": "Created",
+          "code": 201,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id_envio\": \"004\",\n  \"cliente\": \"Ana López\",\n  \"direccion\": \"Calle 50 #12\",\n  \"estado\": \"Pendiente\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "5. POST - Crear Otro Envío (005)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200 or 201\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+              "});",
+              "",
+              "pm.test(\"Created envío ID is 005\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.id_envio).to.eql('005');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id_envio\": \"005\",\n  \"cliente\": \"Carlos Ruiz\",\n  \"direccion\": \"Carrera 15 #28\",\n  \"estado\": \"En tránsito\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/envios",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "envios"]
+        },
+        "description": "Ejemplo adicional para crear un segundo envío."
+      },
+      "response": []
+    },
+    {
+      "name": "6. GET - Verificar Documentación OpenAPI",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/api-doc",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "api-doc"]
+        },
+        "description": "Obtiene la especificación OpenAPI 3.0 de la API.\n\n**Respuesta esperada:**\n- Status: 200 OK\n- Body: JSON con la especificación OpenAPI completa\n- Incluye definiciones de todos los endpoints, esquemas y respuestas"
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [""]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [""]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081",
+      "type": "string"
+    }
+  ]
+}
