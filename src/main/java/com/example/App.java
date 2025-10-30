@@ -90,15 +90,21 @@ public class App extends RouteBuilder {
 
         // Rutas directas para los endpoints REST
         from("direct:getEnvios")
+            .log("[INFO] GET /api/envios - Consultando todos los envíos")
             .to("bean:envioService?method=getEnvios")
+            .log("[INFO] Respuesta: ${body.size()} envíos encontrados")
             .marshal().json();
 
         from("direct:addEnvio")
+            .log("[INFO] POST /api/envios - Recibiendo nuevo envío")
             .unmarshal().json(Envio.class)
+            .log("[INFO] Datos recibidos: ID=${body.id}, Cliente=${body.cliente}")
             .to("bean:envioService?method=addEnvio")
+            .log("[INFO] Nuevo envío registrado exitosamente")
             .marshal().json();
 
         from("direct:getEnvioById")
+            .log("[INFO] GET /api/envios/${header.id} - Consultando envío por ID")
             .to("bean:envioService?method=getEnvioById(${header.id})")
             .process(exchange -> {
                 // Extraer el valor del Optional
@@ -106,11 +112,19 @@ public class App extends RouteBuilder {
                 java.util.Optional<Envio> optional = exchange.getIn().getBody(java.util.Optional.class);
                 if (optional != null && optional.isPresent()) {
                     exchange.getIn().setBody(optional.get());
+                    exchange.getIn().setHeader("found", true);
                 } else {
                     exchange.getIn().setHeader("CamelHttpResponseCode", 404);
                     exchange.getIn().setBody("{\"error\":\"Envío no encontrado\"}");
+                    exchange.getIn().setHeader("found", false);
                 }
             })
+            .choice()
+                .when(header("found").isEqualTo(true))
+                    .log("[INFO] Envío encontrado: ID=${body.id}, Cliente=${body.cliente}")
+                .otherwise()
+                    .log("[WARN] Envío no encontrado: ID=${header.id}")
+            .end()
             .marshal().json();
 
         // Log de inicio de API
